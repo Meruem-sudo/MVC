@@ -40,13 +40,6 @@ public class PersonaRepositoryHashMap implements Icrud {
 
     public void insertPersona(Persona p) {
         map.put(p.getId(), p);
-        /*for (Persona p3 : map.values()){
-        }
-        for (Map.Entry<Integer, Persona> entry : map.entrySet()){
-            Integer key = entry.getKey();
-            Persona p2= entry.getValue();
-        }
-        */
     }
 
     public HashMap<Integer, Persona> getMap() {
@@ -54,9 +47,8 @@ public class PersonaRepositoryHashMap implements Icrud {
     }
 
     @Override
-    public Persona findPersona(Integer id) {
-        map.get(id);
-        return null;
+    public Persona getPersona(Integer id) {
+        return map.get(id);
     }
     /*
     public void checkCodiceFiscale(String cf) throws CodiceFiscaleDuplicatoException{
@@ -132,6 +124,22 @@ public class PersonaRepositoryHashMap implements Icrud {
     public void eliminaOggetto(Integer id)
     {
             map.remove(id);
+    }
+    public void editPersona(Persona daEliminare, Persona nuova){
+
+        map.remove(findIdfromPersona(daEliminare));
+        nuova.setId();
+        insertPersona(nuova);
+    }
+    public Integer findIdfromPersona(Persona p){
+        for (Map.Entry<Integer, Persona> entry : map.entrySet()){
+            Integer key = entry.getKey();
+            Persona p2= entry.getValue();
+            if (p2.equals(p)){
+                return key;
+            }
+        }
+        return null;
     }
 
 }

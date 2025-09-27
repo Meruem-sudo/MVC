@@ -155,21 +155,19 @@ public class View {
                     case "TEAM_LEADER":
                         if (num<1700 || num>1900){
                             throw new StipendioException("Hai inserito uno stipendio" +
-                                    " non compreso tra i 1500 e i 1700 euro. ");
+                                    " non compreso tra i 1700 e i 1900 euro. ");
                         }
                         break;
                     case "TOP_MANAGER":
                         if (num<1900 || num>2000){
                             throw new StipendioException("Hai inserito uno stipendio" +
-                                    " non compreso tra i 1500 e i 1700 euro. ");
+                                    " non compreso tra i 1900 e i 2000 euro. ");
                         }
                         break;
                     default:
                         System.out.println("Non lo so quale caso possa essere");
                         break;
                 }
-
-
             } catch (NumberFormatException e) {
                 System.out.println("non hai inserito un numero");
                 error = true;
@@ -205,17 +203,19 @@ public class View {
 	{
 		System.out.println("***GESTISCI PERSONA***");
 		System.out.println("1) Inserisci");
-		System.out.println("2) stampa ALL");
-        System.out.println("3) stampa con CF");
-        System.out.println("4) elimina con CF");
-        System.out.println("5) modifica con CF");
+		System.out.println("2) Stampa ALL");
+        System.out.println("3) Stampa con ricerca personalizzata");
+        System.out.println("4) Elimina con ricerca personalizzata");
+        System.out.println("5) Modifica con ricerca personalizzata");
+        System.out.println("6) Stampa categoria");
+        System.out.println("7) Promozione");
         System.out.println("0) Esci");
 		
 		return leggiInt("Fai una scelta: ");
 		
 	}
 
-    public String scegliRuolo(){
+    public String scegliRuolo() throws RuoloException{
 
         boolean flag = true;
         Persona p;
@@ -232,12 +232,9 @@ public class View {
                 case 3:
                     return ruoloManager.TOP_MANAGER.toString();
                 default:
-                    System.out.println("Non hai scelto un numero valido");
-                    break;
+                    throw new RuoloException("Non hai inserito un numero corretto");
             }
         }while (flag);
-
-        return null;
     }
 
     public Persona scegliTipoPersona(){
@@ -296,6 +293,67 @@ public class View {
             error = true;
         }
         }while(error);
+       System.out.println(p.getClass().getSimpleName());
+       System.out.println(p instanceof Manager);
+       if (p instanceof Manager){
+           do {
+               error = true;
+               System.out.println("Data di assunzione: " + ((Manager) p).getDataAssunzione().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+               nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+               try {
+                   if (!nome.isEmpty()) ((Manager) p).setDataAssunzione(LocalDate.parse(nome));
+               } catch (RuntimeException e) {
+                   System.out.println(e.getMessage());
+                   error = false;
+               }
+           }while (!error);
+           do {
+               error = true;
+               System.out.println("Ruolo: " + ((Manager) p).getRuolo());
+               nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+               try {
+                   if (!nome.isEmpty()) ((Manager) p).setRuolo(scegliRuolo());
+               } catch (RuoloException e) {
+                   System.out.println(e.getMessage());
+                   error = false;
+               }
+           }while (!error);
+           do {
+               error = true;
+               System.out.println("Stipendio: " + ((Manager) p).getStipendio());
+               nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+               try {
+                   if (!nome.isEmpty()) ((Manager) p).setStipendio((Double.parseDouble(nome)),((Manager)p).getMinManager(),((Manager)p).getMaxManager());
+               } catch (RuntimeException e) {
+                   System.out.println(e.getMessage());
+                   error = false;
+               }
+           } while (!error);
+       }
+       else if (p instanceof Dipendente) {
+           do {
+               error = true;
+               System.out.println("Stipendio: " + ((Dipendente) p).getStipendio());
+               nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+               try {
+                   if (!nome.isEmpty()) ((Dipendente) p).setStipendio((Double.parseDouble(nome)),((Dipendente)p).getMinDipendente(),((Dipendente)p).getMinDipendente());
+               } catch (RuntimeException e) {
+                   System.out.println(e.getMessage());
+                   error = false;
+               }
+           } while (!error);
+           do {
+               error = true;
+               System.out.println("Data di assunzione: " + ((Dipendente) p).getDataAssunzione().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+               nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+               try {
+                   if (!nome.isEmpty()) ((Dipendente) p).setDataAssunzione(LocalDate.parse(nome));
+               } catch (RuntimeException e) {
+                   System.out.println(e.getMessage());
+                   error = false;
+               }
+           }while (!error);
+       }
    }
     public void stampaHashMap(HashMap<Integer,Persona> map){
         for (Map.Entry<Integer, Persona> entry : map.entrySet()){
@@ -335,11 +393,11 @@ public class View {
         if (p instanceof Manager){
             ((Manager)p).setDataAssunzione(leggiDateAssunzione("Inserisci la data di assunzione"));
             ((Manager)p).setRuolo(scegliRuolo());
-            ((Manager)p).setStipendio(leggiStipendioManager("Inserisci lo stipendio: ",((Manager) p).getRuolo()));
+            ((Manager)p).setStipendio(leggiStipendioManager("Inserisci lo stipendio: ",((Manager) p).getRuolo()),((Manager)p).getMinManager(),((Manager)p).getMaxManager());
         }
         else if (p instanceof Dipendente){
 
-            ((Dipendente)p).setStipendio(leggiStipendioDipendente("Inserisci lo stipendio: "));
+            ((Dipendente)p).setStipendio(leggiStipendioDipendente("Inserisci lo stipendio: "),((Dipendente)p).getMinDipendente(),((Dipendente)p).getMaxDipendente());
             ((Dipendente)p).setDataAssunzione(leggiDateAssunzione("Inserisci la data di assunzione"));
         }
     }
@@ -365,13 +423,97 @@ public class View {
 
     }
 
-    public int menuEliminazione()
+    public int menuSceltaCfChiave()
     {
-        System.out.println("*** SCEGLI IL TIPO DI CANCELLAZIONE ***");
+        System.out.println("*** SCEGLI IL TIPO DI RICERCA PER LA MODIFICA ***");
         System.out.println("1) Codice Fiscale");
         System.out.println("2) Chiave");
 
         return leggiInt("Fai una scelta: ");
 
     }
+    public Persona istanziaTipoPersona(Persona p){
+
+        switch (p.getClass().getSimpleName()){
+            case "Persona":
+                p = new Persona(p);
+                return p;
+            case "Dipendente":
+                p = new Dipendente(p);
+                return p;
+            case "Manager":
+                p = new Manager(p);
+                return p;
+            default:
+                System.out.println("Non hai scelto un numero valido");
+                break;
+        }
+            return null;
+        }
+
+        public void clonaPersona (Persona daClonare,Persona clonata){
+            if (clonata instanceof Manager){
+                ((Manager)clonata).setDataAssunzione(((Manager)daClonare).getDataAssunzione());
+                ((Manager)clonata).setRuolo(((Manager)daClonare).getRuolo());
+                ((Manager)clonata).setStipendio(((Manager)daClonare).getStipendio(),((Manager)daClonare).getMinManager(),((Manager)daClonare).getMaxManager());
+            }
+            else {
+                if (clonata instanceof Dipendente) {
+                    ((Dipendente) clonata).setDataAssunzione(((Dipendente) daClonare).getDataAssunzione());
+                    ((Dipendente) clonata).setStipendio(((Dipendente) daClonare).getStipendio(), ((Dipendente) daClonare).getMinDipendente(), ((Dipendente) daClonare).getMaxDipendente());
+                }
+            }
+
+        }
+    public int menuCategoria()
+    {
+        System.out.println("***SCEGLI CATEGORIA DI PERSONA***");
+        System.out.println("1) Stampa Persona");
+        System.out.println("2) Stampa Dipendente");
+        System.out.println("3) stampa Manager");
+
+        return leggiInt("Fai una scelta: ");
+
+    }
+
+
+
+    public void stampaCategoria(HashMap<Integer,Persona> map, String categoria){
+            for (Persona p1 : map.values())
+            {
+                if (p1.getClass().getSimpleName().equals(categoria))
+                {
+                    System.out.println(p1);
+                }
+            }
+        }
+    public void promuoviPersona(Persona vecchia,Persona nuova){
+        if (nuova instanceof Manager){
+            ((Manager)nuova).setDataAssunzione(leggiDateAssunzione("Inserisci la data di assunzione"));
+            ((Manager)nuova).setRuolo(scegliRuolo());
+            ((Manager)nuova).setStipendio(leggiStipendioManager("Inserisci lo stipendio: ",((Manager) nuova).getRuolo()),((Manager)nuova).getMinManager(),((Manager)nuova).getMaxManager());
+        }
+        else {
+            if (nuova instanceof Dipendente) {
+                ((Dipendente) nuova).setDataAssunzione(leggiDateAssunzione("Inserisci la data di assunzione"));
+                ((Dipendente) nuova).setStipendio(leggiStipendioDipendente("Inserisci lo stipendio"),((Dipendente) nuova).getMinDipendente(),((Dipendente) nuova).getMaxDipendente());
+            }
+        }
+    }
+    public int stampaMenuPromozionePersona(){
+
+        System.out.println("***SCEGLI PROMOZIONE***");
+        System.out.println("1) Dipendente");
+        System.out.println("2) Manager");
+
+        return leggiInt("Fai una scelta: ");
+    }
+    public int stampaMenuPromozioneDipendente(){
+
+        System.out.println("***SCEGLI PROMOZIONE***");
+        System.out.println("1) Manager");
+        return leggiInt("Fai una scelta: ");
+    }
 }
+
+

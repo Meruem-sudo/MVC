@@ -1,6 +1,5 @@
 package controller;
 
-import eccezioni.CodiceFiscaleDuplicatoException;
 import eccezioni.DataAssunzioneException;
 import model.*;
 import view.View;
@@ -15,14 +14,13 @@ public class Avvio {
 		Persona p;
         Dipendente d;
         Manager m;
+        Persona p2 = null;
 		//PersonaRepository repo=new PersonaRepository();
         PersonaRepositoryHashMap repo = new PersonaRepositoryHashMap();
 		do {
 			switch (v.menuAvvio()) 
 			{
 			case 1:
-                //sottomenu per scegliere quale oggetto istanziare
-				//Inserimento
                 boolean eta_valida = true;
                 p = (v.scegliTipoPersona());
                 v.initPersona(p);
@@ -56,20 +54,8 @@ public class Avvio {
                     repo.insertPersona(p);
                     v.stampaPersona(p);
                 }
-                /*} catch (CodiceFiscaleDuplicatoException e) {
-                    System.out.println(e.getMessage());
-                    System.out.println("INSERIMENTO ANNULLATO");
-                }
-
-                 */
-//                    if(repo.findPersona(p.getCodiceFiscale()) == null){
-//                    v.stampaPersona(p);
-//                    repo.insertPersona(p);
-//                }else  System.out.println("Codice fiscale già esistente, INSERIMENTO ANNULLATO");
 				break;
 			case 2:
-				//Stampa valore chiave e poi valore stampa della Persona o manager o dipendente
-				//1-1 Mario Rossi ...
 				v.stampaHashMap(repo.getMap());
                 break;
                 case 3:
@@ -100,76 +86,141 @@ public class Avvio {
                             System.out.println("Non hai inserito un numero corretto");
                             break;
                     }
-
-                /*
-                    //Stampa tramite CF
-                    try {
-                        p = repo.findPersona(Persona.checkCF(v.leggiStringa("Inserisci codice fiscale da trovare:").toUpperCase()));
-                        if (p != null) v.stampaPersona(p);
-                        else System.out.println("Persona non trovata");
-                    }catch (CodiceFiscaleFormatException e) {
-                        System.out.println(e.getMessage());
-                    }
                     break;
-                    */
                 case 4:
-                    selector = v.menuEliminazione();
+                    selector = v.menuSceltaCfChiave();
                     switch (selector) {
                         case 1:
                             Integer id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
                                     " da cercare:"));
                             if (id != null) {
                                 repo.eliminaOggetto(id);
+                                System.out.println("Cancellazione confermata!");
                             }
                             break;
                         case 2:
                             id = repo.trovaChiaveEsistente(v.leggiInt("Inserisci numero chiave:"));
                             if (id != null) {
                                 repo.eliminaOggetto(id);
+                                System.out.println("Cancellazione confermata!");
                             }
                             break;
                         default:
                             break;
                     }
-                    //elimina tramite CF
-
-                    /*try {
-                        p = repo.findPersona(Persona.checkCF(v.leggiStringa("Inserisci codice fiscale da eliminare:").toUpperCase()));
-                        if(p != null) {
-
-                        repo.removePersona(p);
-                        System.out.println("Persona eliminata");
-                    }
-                    else  System.out.println("Persona non presente");
-                    }catch (CodiceFiscaleFormatException e) {
-                        System.out.println(e.getMessage());
-                    }
-				break;
-
                 case 5:
-                    //cerca cf
-                    //se esiste modifica i campi tramite input utente
-                    try {
-                        p = repo.findPersona(Persona.checkCF(v.leggiStringa("Inserisci codice fiscale della persona da modificare:").toUpperCase()));
-                        if (p != null) {
-                            Persona p2 = new Persona(p);
-                            v.formModifica(p2);
-                            if (v.leggiStringa("Conferma modifiche? Si/No").equalsIgnoreCase("Si")) {
-                                if (!p.equals(p2) && repo.findPersona(p2.getCodiceFiscale()) != null) {
+                    Integer id = 0;
+                    selector = v.menuSceltaCfChiave();
+                    switch (selector) {
+                        case 1:
+                            id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
+                                    " da cercare:"));
+                            break;
+                        case 2:
+                            id = repo.trovaChiaveEsistente(v.leggiInt("Inserisci numero chiave:"));
+                            break;
+                        default:
+                            break;
+                    }
+                    if (id != null) {
+                        //Persona p2 = new Persona(p);
+                        p = repo.getPersona(id); //manager
+                        p2 = v.istanziaTipoPersona(p);
+                        v.clonaPersona(p,p2);//aggiunge i campi rimanenti
+                        v.formModifica(p2);
+                        if (v.leggiStringa("Conferma modifiche? Si/No").equalsIgnoreCase("Si"))
+                        {
+                            if (!p.equals(p2))
+                            {
+                                if (p.getCodiceFiscale().equals(p2.getCodiceFiscale()))
+                                {
                                     repo.editPersona(p, p2);
                                     System.out.println("Modifiche confermate");
-                                } else System.out.println("Modifiche annullate");
-                            }
+                                }
+                                else{
+                                    if (!repo.duplicatedCf(p2.getCodiceFiscale()))
+                                    {
+                                        repo.editPersona(p, p2);
+                                        System.out.println("Modifiche confermate");
+                                    }
+                                }
+                            }else System.out.println("Modifiche annullate");
                         } else System.out.println("Modifiche annullate");
-                    }catch (CodiceFiscaleFormatException e) {
-                        System.out.println(e.getMessage());
                     }
                     break;
-			case 0: 
-				//ESCI
-				flag=false;
-				break;
-            */
+                case 6:
+                    String categoria = "";
+                    selector = v.menuCategoria();
+                    switch (selector){
+                        case 1:
+                            categoria = "Persona";
+                            break;
+                        case 2:
+                            categoria = "Dipendente";
+                            break;
+                        case 3:
+                            categoria = "Manager";
+                            break;
+                    }
+                    v.stampaCategoria(repo.getMap(),categoria);
+                    break;
+                case 7:
+                    String promozione = "";
+                    id = 0;
+                    int num = 0;
+                    selector = v.menuSceltaCfChiave();
+                    switch (selector){
+                        case 1:
+                            id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
+                                    " da cercare:"));
+                            break;
+                        case 2:
+                            id = repo.trovaChiaveEsistente(v.leggiInt("Inserisci numero chiave:"));
+                            break;
+                        default:
+                            System.out.println("bho");
+                            break;
+                    }
+                    System.out.println(id != null);
+                    if (id != null) {
+                        System.out.println("Entrato in id!=null");
+                        p = repo.getPersona(id);
+                        categoria = p.getClass().getSimpleName();
+                        switch (categoria){
+                            case "Persona":
+                                 num = v.stampaMenuPromozionePersona();
+                                 if (num ==1){
+                                     promozione = "Dipendente";
+                                 }
+                                 else if (num ==2){
+                                     promozione = "Manager";
+                                 }
+                                break;
+                            case "Dipendente":
+                                num = v.stampaMenuPromozioneDipendente();
+                                if (num==1){
+                                    promozione = "Manager";
+                                }
+                                break;
+                        }
+                        if (promozione.equals("Dipendente")){
+                            p2 = new Dipendente(p);
+                        }
+                        else if (promozione.equals("Manager")){
+                            p2 = new Manager(p);
+                        }
+                        try{
+                            if (p2.getEta()>18){
+                                System.out.println("Entrato in controllo età");
+                                v.promuoviPersona(p,p2);//aggiunge i campi rimanenti
+                                repo.editPersona(p, p2);
+                        }else throw new DataAssunzioneException("Eta della persona inferiore ai 18 anni");
+                        }catch (DataAssunzioneException e){
+                            System.out.println(e);
+                        }
+
+                    }
+                    break;
 			default:
                 break;
 			}
