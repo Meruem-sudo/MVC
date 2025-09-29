@@ -14,6 +14,23 @@ public class PersonaRepositoryHashMap implements Icrud {
     public void insertPersona(Persona p) {
         map.put(p.getId(), p);
     }
+    /* Per avere id uno dopo l'altro
+    public void insertPersona(Persona p) {
+        if (map.isEmpty()) {
+            map.put(1, p);
+            return;
+        }
+
+        int lastKey = Collections.max(map.keySet());
+        Integer candidate = lastKey;
+
+        if (map.get(lastKey) != null) {
+            candidate = lastKey + 1;
+        }
+
+        map.put(candidate, p);
+    }*/
+
 
     public HashMap<Integer, Persona> getMap() {
         return map;
@@ -43,7 +60,7 @@ public class PersonaRepositoryHashMap implements Icrud {
         return flag;
     }
 
-    public Integer trovaCfEsistente(String cF) {
+    /*public Integer trovaCfEsistente(String cF) {
         try {
             for (Persona p : map.values()) {
                 if (p.getCodiceFiscale().equals(cF.toUpperCase())) {
@@ -57,11 +74,27 @@ public class PersonaRepositoryHashMap implements Icrud {
         return null;
     }
 
+     */
+    public Integer trovaCfEsistente(String cF) {
+        try {
+            for (Map.Entry<Integer, Persona> entry : map.entrySet()) {
+                if (entry.getValue().getCodiceFiscale().equals(cF.toUpperCase())) {
+                    return entry.getKey();
+                }
+            }
+            throw new CodiceFiscaleDuplicatoException("Codice fiscale inserito non esistente");
+        } catch (CodiceFiscaleDuplicatoException e) {
+            System.out.println(e);
+        }
+        return null;
+    }
+
     public Integer trovaChiaveEsistente(Integer num) {
         try {
-            for (Persona p : map.values()) {
-                if (p.getId().equals(num)) {
-                    return p.getId();
+            for (Map.Entry<Integer, Persona> entry : map.entrySet()){
+                Integer key = entry.getKey();
+                if (key.equals(num)){
+                    return key;
                 }
             }
             throw new ChiaveException("Chiave inserita non esistente");
@@ -76,11 +109,15 @@ public class PersonaRepositoryHashMap implements Icrud {
         int count = 0;
         ArrayList<Integer> list = new ArrayList<>();
         try {
-            for (Persona p : map.values()) {
-                if (p instanceof Dipendente){
+            for (Map.Entry<Integer, Persona> entry : map.entrySet()){
+                Integer key = entry.getKey();
+                Persona p= entry.getValue();
+                if (p instanceof Dipendente)
+                {
                     Double stipendio =  ((Dipendente) p).getStipendio();
-                    if (stipendio != null && stipendio >= num) {
-                        list.add(p.getId());
+                    if (stipendio != null && stipendio >= num)
+                    {
+                        list.add(key);
                         count++;
                     }
                 }
@@ -100,9 +137,8 @@ public class PersonaRepositoryHashMap implements Icrud {
     }
     public void editPersona(Persona daEliminare, Persona nuova){
 
-        map.remove(findIdfromPersona(daEliminare));
-        nuova.setId();
-        insertPersona(nuova);
+        map.put(findIdfromPersona(daEliminare),nuova);
+
     }
     public Integer findIdfromPersona(Persona p){
         for (Map.Entry<Integer, Persona> entry : map.entrySet()){

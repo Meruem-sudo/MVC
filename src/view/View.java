@@ -1,12 +1,10 @@
 package view;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Scanner;
+import java.util.*;
 
 import eccezioni.*;
 import model.Dipendente;
@@ -271,14 +269,30 @@ public class View {
        nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
        if (!nome.isEmpty()) p.setCognome(nome);
 
-       System.out.println("data di nascita[" + p.getDataNascita().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + "]:");
-       nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
-       try {
-           if (!nome.isEmpty()) p.setDataNascita(LocalDate.parse(nome));
-       }catch(DateTimeParseException e) {
-           System.out.println(e.getMessage());
-       }
        boolean error;
+       do {
+           error = false;
+           System.out.println("data di nascita[" + p.getDataNascita().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + "]:");
+           nome = leggiStringa("inserisci nuovo valore per modificare, invio altrimenti");
+           try {
+               if (!nome.isEmpty()) {
+                   LocalDate data = LocalDate.parse(nome,DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+                   Integer eta = Period.between(data,LocalDate.now()).getYears();
+                   if(p instanceof Dipendente){
+                       if (eta<18) throw new DataDiNascitaException("La persona deve avere almeno 18 anni");
+
+                   } else if (p instanceof Persona) {
+                       if (eta<16) throw new DataDiNascitaException("La persona deve avere almeno 16 anni");
+                   }
+                   p.setDataNascita(LocalDate.parse(nome,DateTimeFormatter.ofPattern("dd/MM/yyyy")));
+               }
+           }catch(DateTimeParseException | DataDiNascitaException e) {
+               System.out.println(e.getMessage());
+               error = true;
+           }
+       }while(error);
+
+
        do {
            error = false;
            System.out.println("Codice fiscale[" + p.getCodiceFiscale() + "]:");
@@ -354,8 +368,9 @@ public class View {
         for (Map.Entry<Integer, Persona> entry : map.entrySet()){
             Integer key = entry.getKey();
             Persona p2= entry.getValue();
-            System.out.println(p2.getClass().getSimpleName() + " " + p2);
+            System.out.println(p2.getClass().getSimpleName() + " key:" + key + " " + p2);
         }
+
     }
 
     public void stampaOggetto(HashMap<Integer,Persona> map,Integer num){
