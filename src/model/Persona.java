@@ -11,7 +11,7 @@ import java.util.Objects;
 public class Persona{
 	
 	private Integer id;
-    private static Integer counter = 0;
+    private static Integer counter = 1;
 	private String nome;
 	private String cognome;
 	private LocalDate dataNascita;
