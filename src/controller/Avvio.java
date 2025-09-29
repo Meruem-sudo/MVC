@@ -12,8 +12,6 @@ public class Avvio {
 		boolean flag=true;
 		View v = new View();
 		Persona p;
-        Dipendente d;
-        Manager m;
         Persona p2 = null;
 		//PersonaRepository repo=new PersonaRepository();
         PersonaRepositoryHashMap repo = new PersonaRepositoryHashMap();
@@ -88,7 +86,7 @@ public class Avvio {
                     }
                     break;
                 case 4:
-                    selector = v.menuSceltaCfChiave();
+                    selector = v.menuSceltaCfChiaveModifica();
                     switch (selector) {
                         case 1:
                             Integer id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
@@ -110,7 +108,7 @@ public class Avvio {
                     }
                 case 5:
                     Integer id = 0;
-                    selector = v.menuSceltaCfChiave();
+                    selector = v.menuSceltaCfChiaveCancellazione();
                     switch (selector) {
                         case 1:
                             id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
@@ -123,7 +121,6 @@ public class Avvio {
                             break;
                     }
                     if (id != null) {
-                        //Persona p2 = new Persona(p);
                         p = repo.getPersona(id); //manager
                         p2 = v.istanziaTipoPersona(p);
                         v.clonaPersona(p,p2);//aggiunge i campi rimanenti
@@ -161,6 +158,9 @@ public class Avvio {
                         case 3:
                             categoria = "Manager";
                             break;
+                        default:
+
+                            break;
                     }
                     v.stampaCategoria(repo.getMap(),categoria);
                     break;
@@ -168,7 +168,7 @@ public class Avvio {
                     String promozione = "";
                     id = 0;
                     int num = 0;
-                    selector = v.menuSceltaCfChiave();
+                    selector = v.menuSceltaCfChiavePromozione();
                     switch (selector){
                         case 1:
                             id = repo.trovaCfEsistente(v.leggiStringa("Inserisci codice fiscale" +
@@ -178,21 +178,19 @@ public class Avvio {
                             id = repo.trovaChiaveEsistente(v.leggiInt("Inserisci numero chiave:"));
                             break;
                         default:
-                            System.out.println("bho");
+                            System.out.println("Errore nella selezione");
                             break;
                     }
-                    System.out.println(id != null);
                     if (id != null) {
-                        System.out.println("Entrato in id!=null");
                         p = repo.getPersona(id);
                         categoria = p.getClass().getSimpleName();
                         switch (categoria){
                             case "Persona":
                                  num = v.stampaMenuPromozionePersona();
-                                 if (num ==1){
+                                 if (num == 1){
                                      promozione = "Dipendente";
                                  }
-                                 else if (num ==2){
+                                 else if (num == 2){
                                      promozione = "Manager";
                                  }
                                 break;
@@ -211,7 +209,6 @@ public class Avvio {
                         }
                         try{
                             if (p2.getEta()>18){
-                                System.out.println("Entrato in controllo età");
                                 v.promuoviPersona(p,p2);//aggiunge i campi rimanenti
                                 repo.editPersona(p, p2);
                         }else throw new DataAssunzioneException("Eta della persona inferiore ai 18 anni");

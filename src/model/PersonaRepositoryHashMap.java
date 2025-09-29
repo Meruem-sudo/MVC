@@ -8,35 +8,8 @@ import java.util.*;
 
 public class PersonaRepositoryHashMap implements Icrud {
 
-
-    //private ArrayList<Persona> array =new ArrayList<Persona>();
-    //private LinkedList<Persona> array = new LinkedList<Persona>();
-    //private HashSet<Persona> array = new HashSet<Persona>();
     HashMap<Integer, Persona> map = new HashMap<Integer, Persona>();
-    //CRUD
 
-	/*
-	public void test(Persona p)
-	{
-		//CREATE
-		array.add(p);
-
-
-		array.contains(p);
-		array.indexOf(p);
-		array.get(0);
-
-
-		array.remove(p);
-
-
-		array.set(0, p);
-
-
-
-
-	}
-	*/
 
     public void insertPersona(Persona p) {
         map.put(p.getId(), p);

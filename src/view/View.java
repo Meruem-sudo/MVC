@@ -168,11 +168,7 @@ public class View {
                         System.out.println("Non lo so quale caso possa essere");
                         break;
                 }
-            } catch (NumberFormatException e) {
-                System.out.println("non hai inserito un numero");
-                error = true;
-            }
-            catch (StipendioException e){
+            } catch (NumberFormatException | StipendioException e) {
                 System.out.println(e);
                 error = true;
             }
@@ -293,8 +289,7 @@ public class View {
             error = true;
         }
         }while(error);
-       System.out.println(p.getClass().getSimpleName());
-       System.out.println(p instanceof Manager);
+
        if (p instanceof Manager){
            do {
                error = true;
@@ -392,7 +387,11 @@ public class View {
         }while(error);
         if (p instanceof Manager){
             ((Manager)p).setDataAssunzione(leggiDateAssunzione("Inserisci la data di assunzione"));
-            ((Manager)p).setRuolo(scegliRuolo());
+            try{
+                ((Manager)p).setRuolo(scegliRuolo());
+            }catch(StipendioException e){
+                System.out.println(e);
+            }
             ((Manager)p).setStipendio(leggiStipendioManager("Inserisci lo stipendio: ",((Manager) p).getRuolo()),((Manager)p).getMinManager(),((Manager)p).getMaxManager());
         }
         else if (p instanceof Dipendente){
@@ -423,7 +422,7 @@ public class View {
 
     }
 
-    public int menuSceltaCfChiave()
+    public int menuSceltaCfChiaveModifica()
     {
         System.out.println("*** SCEGLI IL TIPO DI RICERCA PER LA MODIFICA ***");
         System.out.println("1) Codice Fiscale");
@@ -432,6 +431,26 @@ public class View {
         return leggiInt("Fai una scelta: ");
 
     }
+
+    public int menuSceltaCfChiaveCancellazione()
+    {
+        System.out.println("*** SCEGLI IL TIPO DI RICERCA PER LA CANCELLAZIONE ***");
+        System.out.println("1) Codice Fiscale");
+        System.out.println("2) Chiave");
+
+        return leggiInt("Fai una scelta: ");
+
+    }
+    public int menuSceltaCfChiavePromozione()
+    {
+        System.out.println("*** SCEGLI IL TIPO DI RICERCA PER LA MODIFICA ***");
+        System.out.println("1) Codice Fiscale");
+        System.out.println("2) Chiave");
+
+        return leggiInt("Fai una scelta: ");
+
+    }
+
     public Persona istanziaTipoPersona(Persona p){
 
         switch (p.getClass().getSimpleName()){
